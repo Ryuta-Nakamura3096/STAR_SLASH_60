@@ -25,8 +25,20 @@ node server.js
 ※ポート3000が使用中の場合は自動で3001〜3010の空きポートに切り替わります。
 
 ## ファイル構成
-- `server.js`：静的配信＆ランキングAPIサーバー（依存パッケージ不要）
-- `data/rankings.json`：ランキングデータ保存ファイル（初回起動時にライバル8名を自動生成）
+- `server.js`：ローカル用静的配信＆ランキングAPIサーバー（依存パッケージ不要）
+- `src/worker.js`：Cloudflare Workers バックエンド（`/api/rankings` → D1永続化 + 静的配信）
+- `wrangler.jsonc`：Cloudflare Workers / Static Assets / D1 設定
+- `schema.sql`：Cloudflare D1 ランキングテーブル作成＆初期シードSQL
+- `data/rankings.json`：ローカルランキングデータ保存ファイル（初回起動時にライバル8名を自動生成）
 - `public/index.html`：ゲーム画面・タイトル・リザルトUI
 - `public/style.css`：ネオン宇宙デザイン＆レスポンシブスタイル
 - `public/game.js`：ゲームエンジン・サウンド（Web Audio API）・ランキング通信
+
+## Cloudflare Workers へのデプロイ
+本プロジェクトは **Cloudflare Workers + Workers Static Assets + D1** 構成で本番運用し、GitHub の `main` ブランチへの push で自動デプロイ（Workers Builds）されます。
+
+- **本番URL**: `https://star-slash-60.ryukfunly4097.workers.dev`
+- **D1 データベース**: `star-slash-60-db`（バインディング名：`DB`）
+- **ビルドコマンド**: 空欄
+- **デプロイコマンド**: `npx wrangler deploy`
+- **ルートディレクトリ**: `/`
