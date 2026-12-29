@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STAR SLASH 60（スター・スラッシュ 60）</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app">
+    <header id="hud" class="hud" aria-label="ゲーム情報">
+      <div class="hud-group">
+        <div class="hud-card hud-score">
+          <span class="hud-label">スコア</span>
+          <span id="hudScore" class="hud-value">0</span>
+        </div>
+        <div class="hud-card hud-combo">
+          <div class="hud-combo-top">
+            <span class="hud-label">コンボ</span>
+            <span id="hudMultiplier" class="hud-mult">x1.0</span>
+          </div>
+          <div class="hud-combo-row">
+            <span id="hudCombo" class="hud-value">0</span>
+            <div class="mini-bar"><div id="hudComboBar" class="mini-bar-fill"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-card hud-timer" aria-label="のこり時間">
+        <span class="hud-label">TIME</span>
+        <span id="hudTimer" class="hud-timer-value">60.0</span>
+      </div>
+
+      <div class="hud-group hud-right">
+        <div class="hud-card hud-hearts">
+          <span class="hud-label">シールド</span>
+          <span id="hudHearts" class="hearts-display" aria-label="シールド3">❤️❤️❤️</span>
+        </div>
+        <div class="hud-card hud-fever">
+          <div class="hud-combo-top">
+            <span class="hud-label" id="hudFeverLabel">フィーバー</span>
+            <span id="hudFeverPct" class="hud-pct">0%</span>
+          </div>
+          <div class="fever-bar"><div id="hudFeverBar" class="fever-bar-fill"></div></div>
+        </div>
+        <div class="hud-buttons">
+          <button id="muteBtn" type="button" class="hud-btn" title="音のオン・オフ">🔊 音ON</button>
+          <button id="titleBtn" type="button" class="hud-btn hud-btn-sub" title="タイトルに戻る">🏠</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="stage">
+      <div id="canvasWrap" class="canvas-wrap">
+        <canvas id="gameCanvas" width="960" height="600"></canvas>
+
+        <!-- Title Screen Overlay -->
+        <section id="titleScreen" class="overlay overlay-title" aria-label="タイトル画面">
+          <div class="overlay-card title-card">
+            <div class="title-header">
+              <p class="eyebrow">★ 60秒 マウスアクション・スコアアタック ★</p>
+              <h1 class="game-title">
+                <span class="title-en">STAR SLASH 60</span>
+                <span class="title-ja">スター・スラッシュ 60</span>
+              </h1>
+            </div>
+
+            <div class="title-grid">
+              <div class="title-left">
+                <div class="pilot-box">
+                  <label for="pilotName" class="pilot-label">パイロット名（12文字まで）</label>
+                  <div class="pilot-row">
+                    <input
+                      id="pilotName"
+                      type="text"
+                      maxlength="12"
+                      placeholder="名前を入力"
+                      autocomplete="off"
+                    />
+                    <button id="gachaBtn" type="button" class="btn btn-gacha">🎲 名前ガチャ</button>
+                  </div>
+                </div>
+
+                <button id="startBtn" type="button" class="btn btn-primary btn-start">
+                  🚀 スタート！
+                </button>
+
+                <div class="rules-grid">
+                  <div class="rule-card">
+                    <div class="rule-icon">🖱️</div>
+                    <div class="rule-text">
+                      <strong>マウス移動</strong>
+                      <span>スターを集めてコンボ＆倍率アップ！</span>
+                    </div>
+                  </div>
+                  <div class="rule-card">
+                    <div class="rule-icon">⚡</div>
+                    <div class="rule-text">
+                      <strong>左クリック：ダッシュ</strong>
+                      <span>無敵で敵を撃破！<br />倒すとすぐ連続ダッシュ！</span>
+                    </div>
+                  </div>
+                  <div class="rule-card">
+                    <div class="rule-icon">🌈</div>
+                    <div class="rule-text">
+                      <strong>フィーバー＆UFO</strong>
+                      <span>満タンで7秒無敵×2倍！<br />金色UFOは大ボーナス！</span>
+                    </div>
+                  </div>
+                </div>
+
+                <p class="mouse-tip">キーボード不要！すべてのボタンがマウスだけで遊べます</p>
+              </div>
+
+              <div class="title-right ranking-panel">
+                <div class="ranking-header">
+                  <h2>🏆 ランキング TOP 10</h2>
+                  <button id="refreshRankBtn" type="button" class="mini-refresh" title="ランキングを更新">↻ 更新</button>
+                </div>
+                <div class="ranking-table-wrap">
+                  <table class="ranking-table">
+                    <thead>
+                      <tr>
+                        <th>順位</th>
+                        <th>ランク</th>
+                        <th>パイロット名</th>
+                        <th class="num">スコア</th>
+                        <th class="num">最大コンボ</th>
+                      </tr>
+                    </thead>
+                    <tbody id="titleRankingBody">
+                      <tr><td colspan="5" class="loading-cell">読み込み中...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p id="rankingStatus" class="ranking-status" aria-live="polite"></p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Result Screen Overlay -->
+        <section id="resultScreen" class="overlay overlay-result hidden" aria-label="結果画面">
+          <div class="overlay-card result-card">
+            <div class="result-top">
+              <div class="result-banner-wrap">
+                <p id="resultReason" class="result-reason">TIME UP! クリア！</p>
+                <div class="result-rank-row">
+                  <div id="resultGrade" class="grade-badge grade-A">A</div>
+                  <div class="result-placement">
+                    <span id="placementBadge" class="placement-badge">集計中...</span>
+                    <span id="resultPilotName" class="result-pilot">パイロット</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="score-breakdown">
+                <div class="break-item">
+                  <span>プレイ得点</span>
+                  <strong id="resBaseScore">0</strong>
+                </div>
+                <div class="break-plus">+</div>
+                <div class="break-item">
+                  <span>ハートボーナス</span>
+                  <strong id="resHeartBonus">0</strong>
+                </div>
+                <div class="break-eq">=</div>
+                <div class="break-item break-total">
+                  <span>合計スコア</span>
+                  <strong id="resTotalScore">0</strong>
+                </div>
+                <div class="sub-stats">
+                  <span>🔥 最大コンボ: <strong id="resMaxCombo">0</strong></span>
+                  <span>💥 撃破数: <strong id="resDefeated">0</strong></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="ranking-panel result-ranking">
+              <div class="ranking-header">
+                <h2>🏆 ランキング TOP 10</h2>
+                <span id="resultSaveNote" class="save-note"></span>
+              </div>
+              <div class="ranking-table-wrap">
+                <table class="ranking-table">
+                  <thead>
+                    <tr>
+                      <th>順位</th>
+                      <th>ランク</th>
+                      <th>パイロット名</th>
+                      <th class="num">スコア</th>
+                      <th class="num">最大コンボ</th>
+                    </tr>
+                  </thead>
+                  <tbody id="resultRankingBody">
+                    <tr><td colspan="5" class="loading-cell">読み込み中...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="result-actions">
+              <button id="retryBtn" type="button" class="btn btn-primary">🔄 もう1回あそぶ！</button>
+              <button id="backTitleBtn" type="button" class="btn btn-secondary">🏠 タイトルへ</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="./game.js"></script>
+</body>
+</html>
