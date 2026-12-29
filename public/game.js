@@ -237,7 +237,7 @@
 
     async fetchRankings() {
       try {
-        const res = await fetch('/api/rankings', { cache: 'no-store' });
+        const res = await fetch('./api/rankings', { cache: 'no-store' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         if (!data || !Array.isArray(data.rankings)) throw new Error('Bad JSON');
@@ -258,7 +258,7 @@
       };
 
       try {
-        const res = await fetch('/api/rankings', {
+        const res = await fetch('./api/rankings', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(cleanEntry),

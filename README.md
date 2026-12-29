@@ -37,7 +37,8 @@ node server.js
 ## Cloudflare Workers へのデプロイ
 本プロジェクトは **Cloudflare Workers + Workers Static Assets + D1** 構成で本番運用し、GitHub の `main` ブランチへの push で自動デプロイ（Workers Builds）されます。
 
-- **本番URL**: `https://star-slash-60.ryukfunly4097.workers.dev`
+- **公開URL（`my_homepage` 経由）**: `https://rum-nakamura.pages.dev/star_slash_60`
+- **Workers 直接URL**: `https://star-slash-60.ryukfunly4097.workers.dev`
 - **D1 データベース**: `star-slash-60-db`（バインディング名：`DB`）
 - **ビルドコマンド**: 空欄
 - **デプロイコマンド**: `npx wrangler deploy`
