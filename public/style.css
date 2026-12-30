@@ -173,10 +173,51 @@ body {
   align-items: center;
 }
 
+/* Monochrome SVG Icons */
+.icon-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.icon {
+  display: inline-block;
+  width: 1.05em;
+  height: 1.05em;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .hearts-display {
-  font-size: 16px;
-  line-height: 1.3;
-  letter-spacing: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 21px;
+}
+
+.heart-icon {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.heart-icon.active {
+  fill: #ff5263;
+  stroke: #ff99a5;
+  filter: drop-shadow(0 0 6px rgba(255, 82, 99, 0.65));
+}
+
+.heart-icon.lost {
+  fill: none;
+  stroke: rgba(156, 179, 217, 0.35);
+  opacity: 0.75;
 }
 
 .hud-fever {
@@ -229,6 +270,10 @@ body {
 }
 
 .hud-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   border: 1px solid rgba(110, 210, 255, 0.38);
   border-radius: 10px;
   background: rgba(20, 35, 75, 0.9);
@@ -322,10 +367,20 @@ body {
 
 .eyebrow {
   margin: 0 0 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   font-size: 12px;
   font-weight: 800;
   color: var(--gold);
   letter-spacing: 0.08em;
+}
+
+.icon-star {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
 }
 
 .game-title {
@@ -410,6 +465,10 @@ body {
 
 /* Buttons */
 .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   border: none;
   border-radius: 12px;
   font-weight: 900;
@@ -476,10 +535,33 @@ body {
 }
 
 .rule-icon {
-  font-size: 22px;
-  width: 30px;
-  text-align: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
+  background: rgba(77, 232, 255, 0.14);
+  border: 1px solid rgba(77, 232, 255, 0.35);
+  color: var(--cyan);
+}
+
+.rule-icon .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.rule-icon-dash {
+  background: rgba(255, 212, 71, 0.14);
+  border-color: rgba(255, 212, 71, 0.4);
+  color: var(--gold);
+}
+
+.rule-icon-fever {
+  background: rgba(255, 95, 162, 0.14);
+  border-color: rgba(255, 95, 162, 0.4);
+  color: var(--pink);
 }
 
 .rule-text {
@@ -525,11 +607,17 @@ body {
 
 .ranking-header h2 {
   margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 15px;
   color: var(--gold);
 }
 
 .mini-refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   border: 1px solid rgba(110, 210, 255, 0.35);
   border-radius: 8px;
   background: rgba(25, 42, 90, 0.85);
@@ -577,6 +665,18 @@ body {
 .ranking-table th.num,
 .ranking-table td.num {
   text-align: right;
+}
+
+.rank-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.rank-icon {
+  width: 14px;
+  height: 14px;
 }
 
 .ranking-table tr.top-1 td:first-child { color: #ffd447; font-weight: 900; }
@@ -685,6 +785,9 @@ body {
 }
 
 .placement-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 17px;
   font-weight: 900;
   color: var(--cyan);
@@ -752,6 +855,20 @@ body {
   font-size: 12.5px;
   color: #dbe8ff;
   margin-top: 2px;
+}
+
+.sub-stats > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.icon-flame {
+  color: #ff8c42;
+}
+
+.icon-crosshair {
+  color: var(--red);
 }
 
 .result-ranking .ranking-table-wrap {

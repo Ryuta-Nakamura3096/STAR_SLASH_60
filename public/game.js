@@ -74,6 +74,30 @@
     return Math.max(min, Math.min(max, val));
   }
 
+  function createIcon(name, className = '') {
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('class', className ? `icon ${className}` : 'icon');
+    svg.setAttribute('aria-hidden', 'true');
+    const use = document.createElementNS(svgNS, 'use');
+    use.setAttribute('href', `#icon-${name}`);
+    svg.appendChild(use);
+    return svg;
+  }
+
+  const CANVAS_ICON_PATHS = {
+    magnet: [
+      'm12 15 4 4',
+      'M2.352 10.648a1.205 1.205 0 0 0 0 1.704l2.296 2.296a1.205 1.205 0 0 0 1.704 0l6.029-6.029a1 1 0 1 1 3 3l-6.029 6.029a1.205 1.205 0 0 0 0 1.704l2.296 2.296a1.205 1.205 0 0 0 1.704 0l6.365-6.367A1 1 0 0 0 8.716 4.282z',
+      'm5 8 4 4',
+    ],
+    shield: [
+      'M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z',
+      'M9 12h6',
+      'M12 9v6',
+    ],
+  };
+
   // ---------- SoundManager (Web Audio API) ----------
   class SoundManager {
     constructor() {
@@ -307,7 +331,14 @@
         if (highlightId && row.id === highlightId) tr.classList.add('current-run');
 
         const tdPlace = document.createElement('td');
-        tdPlace.textContent = place === 1 ? '🥇 1位' : place === 2 ? '🥈 2位' : place === 3 ? '🥉 3位' : `${place}位`;
+        if (place <= 3) {
+          const wrap = document.createElement('span');
+          wrap.className = 'rank-cell';
+          wrap.append(createIcon(place === 1 ? 'crown' : 'medal', 'rank-icon'), document.createTextNode(`${place}位`));
+          tdPlace.appendChild(wrap);
+        } else {
+          tdPlace.textContent = `${place}位`;
+        }
 
         const tdGrade = document.createElement('td');
         const pill = document.createElement('span');
@@ -349,6 +380,11 @@
 
       this.pointer = { x: LOGICAL_WIDTH / 2, y: LOGICAL_HEIGHT / 2, active: false };
       this.bgStars = this.createBgStars();
+      this.lastRenderedHearts = -1;
+      this.powerupIconPaths = {
+        magnet: CANVAS_ICON_PATHS.magnet.map((d) => new Path2D(d)),
+        shield: CANVAS_ICON_PATHS.shield.map((d) => new Path2D(d)),
+      };
 
       this.resetState();
       this.setupCanvas();
@@ -956,12 +992,12 @@
           this.sound.playPowerup();
           if (pw.type === 'magnet') {
             this.magnetTimer = Math.max(this.magnetTimer, 5.0);
-            this.addPopup(pw.x, pw.y, '🧲 MAGNET 5s!', '#4de8ff', 20);
+            this.addPopup(pw.x, pw.y, 'MAGNET 5s!', '#4de8ff', 20);
             this.spawnBurst(pw.x, pw.y, '#4de8ff', 16, 190);
           } else {
             if (this.hearts < MAX_HEARTS) {
               this.hearts += 1;
-              this.addPopup(pw.x, pw.y, '💖 SHIELD +1!', '#4ef59f', 20);
+              this.addPopup(pw.x, pw.y, 'SHIELD +1!', '#4ef59f', 20);
             } else {
               this.addScore(500, pw.x, pw.y, 'MAX');
             }
@@ -1037,7 +1073,7 @@
             this.hitFlash = 0.35;
             this.addShake(9, 0.3);
             this.sound.playHit();
-            this.addPopup(s.x, s.y - 26, 'OUCH! -1❤️', '#ff5263', 22);
+            this.addPopup(s.x, s.y - 26, 'OUCH! -1 SHIELD', '#ff5263', 22);
             this.spawnBurst(e.x, e.y, '#ff5263', 18, 220);
             this.enemies.splice(i, 1);
 
@@ -1104,12 +1140,16 @@
       this.hud.timer.textContent = this.timeLeft.toFixed(1);
       this.hud.timerCard.classList.toggle('danger', this.running && this.timeLeft <= 10);
 
-      let heartText = '';
-      for (let i = 0; i < MAX_HEARTS; i += 1) {
-        heartText += i < this.hearts ? '❤️' : '🖤';
+      if (this.lastRenderedHearts !== this.hearts) {
+        this.lastRenderedHearts = this.hearts;
+        this.hud.hearts.replaceChildren();
+        for (let i = 0; i < MAX_HEARTS; i += 1) {
+          this.hud.hearts.appendChild(
+            createIcon('heart', i < this.hearts ? 'heart-icon active' : 'heart-icon lost')
+          );
+        }
+        this.hud.hearts.setAttribute('aria-label', `シールド${this.hearts}`);
       }
-      this.hud.hearts.textContent = heartText;
-      this.hud.hearts.setAttribute('aria-label', `シールド${this.hearts}`);
 
       const feverPct = Math.round(this.feverGauge);
       this.hud.feverBar.style.width = `${clamp(this.feverGauge, 0, 100)}%`;
@@ -1251,17 +1291,27 @@
         ctx.save();
         ctx.translate(pw.x, pw.y);
         ctx.scale(scale, scale);
+        const strokeColor = pw.type === 'magnet' ? '#4de8ff' : '#4ef59f';
         ctx.fillStyle = pw.type === 'magnet' ? 'rgba(77, 232, 255, 0.22)' : 'rgba(78, 245, 159, 0.22)';
-        ctx.strokeStyle = pw.type === 'magnet' ? '#4de8ff' : '#4ef59f';
+        ctx.strokeStyle = strokeColor;
         ctx.lineWidth = 2.5;
         ctx.beginPath();
         ctx.arc(0, 0, pw.radius, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
-        ctx.font = 'bold 18px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(pw.type === 'magnet' ? '🧲' : '💖', 0, 1);
+
+        const paths = pw.type === 'magnet' ? this.powerupIconPaths.magnet : this.powerupIconPaths.shield;
+        ctx.save();
+        ctx.scale(0.84, 0.84);
+        ctx.translate(-12, -12);
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        for (const p of paths) {
+          ctx.stroke(p);
+        }
+        ctx.restore();
         ctx.restore();
       }
 
@@ -1269,15 +1319,29 @@
       if (this.running && this.ufoWarnTimer > 0) {
         const blink = Math.sin(this.elapsed * 26) > 0;
         if (blink) {
-          const wx = this.nextUfoFromLeft ? 48 : LOGICAL_WIDTH - 48;
+          const fromLeft = this.nextUfoFromLeft;
+          const wx = fromLeft ? 54 : LOGICAL_WIDTH - 54;
           ctx.save();
           ctx.translate(wx, this.ufoY);
           ctx.fillStyle = '#ffd447';
           ctx.shadowColor = '#ffd447';
           ctx.shadowBlur = 16;
-          ctx.font = '900 16px sans-serif';
+          ctx.font = '900 15px sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(this.nextUfoFromLeft ? 'UFO ▶' : '◀ UFO', 0, 6);
+          ctx.textBaseline = 'middle';
+          ctx.fillText('UFO', fromLeft ? -8 : 8, 0);
+          ctx.beginPath();
+          if (fromLeft) {
+            ctx.moveTo(18, -6);
+            ctx.lineTo(29, 0);
+            ctx.lineTo(18, 6);
+          } else {
+            ctx.moveTo(-18, -6);
+            ctx.lineTo(-29, 0);
+            ctx.lineTo(-18, 6);
+          }
+          ctx.closePath();
+          ctx.fill();
           ctx.restore();
         }
       }
@@ -1549,7 +1613,9 @@
   const rankingClient = new RankingClient();
 
   function updateMuteLabel() {
-    el.muteBtn.textContent = sound.muted ? '🔇 音OFF' : '🔊 音ON';
+    const label = document.createElement('span');
+    label.textContent = sound.muted ? '音OFF' : '音ON';
+    el.muteBtn.replaceChildren(createIcon(sound.muted ? 'volume-x' : 'volume-2'), label);
   }
   updateMuteLabel();
 
@@ -1621,7 +1687,10 @@
     });
 
     if (result.rank <= 10) {
-      el.placementBadge.textContent = `🎉 第${result.rank}位にランクイン！`;
+      el.placementBadge.replaceChildren(
+        createIcon('award'),
+        document.createTextNode(`第${result.rank}位にランクイン！`)
+      );
     } else {
       el.placementBadge.textContent = `今回 ${result.rank}位（TOP10をめざそう！）`;
     }
